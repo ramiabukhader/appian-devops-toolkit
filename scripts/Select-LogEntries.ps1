@@ -47,6 +47,15 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Timestamps without an offset (no trailing 'Z') are UTC, both in the log and in -Since;
+# never interpret them in the local time zone of the machine running the script.
+$utcStyles = [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal
+if ($PSBoundParameters.ContainsKey('Since')) {
+    $sinceUtc = if ($Since.Kind -eq [System.DateTimeKind]::Unspecified) {
+        [datetime]::SpecifyKind($Since, [System.DateTimeKind]::Utc)
+    } else { $Since.ToUniversalTime() }
+}
+
 $lineRegex = '^(?<ts>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)\s+\[(?<level>[A-Z]+)\]\s+(?<msg>.*)$'
 
 foreach ($file in $Path) {
@@ -67,8 +76,8 @@ foreach ($file in $Path) {
 
         if ($PSBoundParameters.ContainsKey('Since')) {
             $parsed = [datetime]::MinValue
-            if ([datetime]::TryParse($m.Groups['ts'].Value, [ref]$parsed)) {
-                if ($parsed.ToUniversalTime() -lt $Since.ToUniversalTime()) { return }
+            if ([datetime]::TryParse($m.Groups['ts'].Value, [cultureinfo]::InvariantCulture, $utcStyles, [ref]$parsed)) {
+                if ($parsed -lt $sinceUtc) { return }
             }
         }
 
