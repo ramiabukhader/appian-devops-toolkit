@@ -43,8 +43,9 @@ if (-not (Test-Path -LiteralPath $PackagePath -PathType Container)) {
 }
 
 $root  = (Resolve-Path -LiteralPath $PackagePath).Path
+# @() keeps $files an array, so .Count works under StrictMode for an empty package.
 # -Force includes hidden files and dotfiles (e.g. .env), which are skipped otherwise.
-$files = Get-ChildItem -LiteralPath $root -Recurse -File -Force
+$files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
 
 $errors = New-Object System.Collections.Generic.List[string]
 
