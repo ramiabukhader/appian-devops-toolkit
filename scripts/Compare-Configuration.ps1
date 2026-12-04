@@ -87,7 +87,10 @@ foreach ($key in $allKeys) {
     elseif (-not $inRef -and $inDiff) {
         $differences.Add([pscustomobject]@{ Key = $key; Change = 'Added'; Reference = $null; Difference = $diffMap[$key] })
     }
-    elseif ("$($refMap[$key])" -ne "$($diffMap[$key])") {
+    # -cne: config values are case-sensitive ('INFO' vs 'info' is drift); also flag type
+    # changes such as 30 -> "30", which look identical once converted to strings.
+    elseif (("$($refMap[$key])" -cne "$($diffMap[$key])") -or
+            ($refMap[$key].GetType() -ne $diffMap[$key].GetType())) {
         $differences.Add([pscustomobject]@{ Key = $key; Change = 'Changed'; Reference = $refMap[$key]; Difference = $diffMap[$key] })
     }
 }
