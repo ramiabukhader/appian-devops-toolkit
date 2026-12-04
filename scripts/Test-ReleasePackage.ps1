@@ -43,7 +43,8 @@ if (-not (Test-Path -LiteralPath $PackagePath -PathType Container)) {
 }
 
 $root  = (Resolve-Path -LiteralPath $PackagePath).Path
-$files = Get-ChildItem -LiteralPath $root -Recurse -File
+# -Force includes hidden files and dotfiles (e.g. .env), which are skipped otherwise.
+$files = Get-ChildItem -LiteralPath $root -Recurse -File -Force
 
 $errors = New-Object System.Collections.Generic.List[string]
 
