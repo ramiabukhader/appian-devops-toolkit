@@ -50,8 +50,9 @@ $errors = New-Object System.Collections.Generic.List[string]
 
 # Required files present?
 foreach ($required in $RequiredFiles) {
-    $match = $files | Where-Object { $_.Name -eq $required }
-    if (-not $match) {
+    # Resolve against the package root: a same-named file in a subfolder does not count.
+    $requiredPath = Join-Path -Path $root -ChildPath $required
+    if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
         $errors.Add("Required file missing from package: '$required'")
     }
 }
